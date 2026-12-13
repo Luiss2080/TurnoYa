@@ -1,22 +1,31 @@
 # TurnoYa: plan
 
+Reserva con anticipo y lista de espera que ofrece el hueco cancelado.
+
 ## Fase 0. Validación
 - [ ] Entrevistar a 5 posibles clientes (consultorios, salones y estéticas)
 - [ ] Confirmar el problema y cuánto pagarían
 - [ ] Probar pantallas de muestra
 
-## Fase 1. Base local
-- [ ] Navegación y esquema SQLite
+## Hecho
+- [x] Proyecto Expo, esquema SQLite y navegación
+- [x] Lista, alta y detalle (turnos con precio y bloqueo de horarios cruzados)
+
+## Fase 1. Completar la base
+- [ ] Probar la base en un teléfono
+- [ ] Editar y borrar registros
+
+## Fase 2. Núcleo de la propuesta
 - [ ] Agenda por profesional
 - [ ] Registro de anticipo
 - [ ] Recordatorio por WhatsApp
 
-## Fase 2. Diferenciador
+## Fase 3. Diferenciador
 - [ ] Lista de espera
 - [ ] Oferta del hueco cancelado
-- [ ] Definir servidor solo si las funciones compartidas lo requieren
 
-## Fase 3. Piloto
-- [ ] Probar con 1 a 3 clientes reales
-- [ ] Verificar los criterios de [SPEC.md](SPEC.md)
-- [ ] Ajustar y decidir precio
+## Fase 4. Piloto y lanzamiento
+- [ ] Piloto con 1 a 3 clientes
+- [ ] APK y release v1.0.0
+
+Detalle: [PLANNING.md](PLANNING.md) · [ROADMAP.md](ROADMAP.md) · [BACKLOG.md](BACKLOG.md)
