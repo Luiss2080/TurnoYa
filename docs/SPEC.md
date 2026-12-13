@@ -1,309 +1,206 @@
-# Especificación del MVP — TurnoYa
+# Especificación — TurnoYa
 
 > Documento vivo. Si una decisión cambia, se actualiza acá primero y después en el código.
 
 ## 1. Resumen
 
-**Propuesta de valor:** Que el negocio nunca doble-agende un turno y que cada cliente reciba su recordatorio sin que nadie tenga que acordarse.
+**Propuesta de valor:** Reserva con anticipo y lista de espera que ofrece el hueco cancelado.
 
-**Problema:** Los turnos se anotan en cuaderno o en el chat; hay choques de horario, clientes que no vienen por olvido y tiempo perdido confirmando uno por uno.
+**Cliente objetivo:** Consultorios, salones y estéticas. **Usuario principal:** encargado de la agenda.
 
-**Cómo se resuelve hoy:** Cuaderno de turnos y mensajes de WhatsApp.
+**Problema (por validar con entrevistas):** hoy se resuelve con cuaderno, planillas o mensajes sueltos, y cuesta:
+- Ver la carga de cada uno.
+- Reducir las ausencias.
+- Confirmar la asistencia.
+- No perder clientes sin horario.
+- Volver a llenar la agenda.
 
-**Usuario objetivo:** Dueño de una peluquería, consultorio o taller que atiende 5 a 30 turnos por día, solo o con un asistente.
+**Métricas de éxito**
+- Cargar un registro nuevo en menos de 1 minuto.
+- Encontrar un registro existente en menos de 10 segundos.
+- Al menos un cliente del piloto acepta pagar después de dos semanas de uso.
 
-**Métricas de éxito del MVP:**
+## 2. Alcance
 
-- Agendar un turno en menos de 20 segundos.
-- Cero choques de horario.
-- Confirmar un turno por WhatsApp con un toque.
+### Ya programado
+- Lista principal: ver registros y abrir uno.
+- Alta: cargar un registro nuevo con validación.
+- Detalle: ver el registro, sus movimientos y el total.
 
-## 2. Alcance del MVP
+### Incluido en la 1.0
+- Editar y borrar registros.
+- Agenda por profesional.
+- Registro de anticipo.
+- Recordatorio por WhatsApp.
+- Lista de espera.
+- Oferta del hueco cancelado.
+- Respaldo y restauración de la base.
 
-### Incluido
-
-- Agenda diaria y semanal con horarios libres.
-- Clientes y servicios con duración y precio.
-- Recordatorios locales antes de cada turno.
-- Confirmación por WhatsApp pre-llenada.
-- Evita choques de horario automáticamente.
-- Resumen de turnos e ingresos del día.
-
-### Fuera del MVP
-
-- Cuentas de usuario, inicio de sesión y multiusuario.
-- Servidor propio, nube o sincronización entre dispositivos.
-- Pagos en línea o pasarelas de cobro.
-- Publicación en App Store (iOS).
-- Cualquier servicio de pago o con costo recurrente.
+### Fuera de la 1.0
+- Facturación fiscal.
+- Cobros o pagos en línea dentro de la app.
+- Publicación en App Store.
+- Varios negocios en una misma instalación.
 
 ## 3. Reglas de negocio
 
-Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automáticas cuando es lógica pura.
+### Generales
+- **RB-01** Ningún registro se guarda sin sus campos obligatorios.
+- **RB-02** Los montos son números mayores o iguales a cero, en bolivianos.
+- **RB-03** Las fechas se guardan en formato ISO y se muestran en formato local.
+- **RB-04** Toda acción que borra o anula pide confirmación.
+- **RB-05** Los totales y saldos se calculan desde los movimientos; no se escriben a mano.
 
-- **RN-01** El fin de un turno = inicio + duración del servicio (queda guardado en `fin`).
-- **RN-02** Dos turnos no pueden superponerse; el choque se valida al guardar y al mover.
-- **RN-03** Solo se pueden agendar turnos dentro del horario de atención del día.
-- **RN-04** Estados del turno: pendiente, confirmado, atendido, cancelado y no vino.
-- **RN-05** El precio del turno se copia del servicio al agendar y no cambia si el servicio cambia después.
-- **RN-06** Los ingresos del día cuentan los turnos atendidos.
-- **RN-07** El recordatorio local se programa antes del inicio según los minutos configurados y se cancela si el turno se cancela.
+### De la propuesta
+- **RP-01** El cruce se valida por profesional, no de forma global.
+- **RP-02** Al cancelar se registra si se devuelve o se retiene.
+- **RP-03** Un turno cancelado no se recuerda.
+- **RP-04** No se duplica el mismo cliente y rango.
+- **RP-05** Si uno acepta se cierran las otras ofertas.
 
 ## 4. Historias de usuario y criterios de aceptación
 
 Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pasa algo verificable.
 
-### HU-01 — Definir horario de atención
+### HU-01 — Agenda por profesional
 
-**Como** dueño **quiero** configurar mis días y horas de atención **para** que la agenda solo ofrezca horas válidas.
+**Como** encargado de la agenda **quiero** agenda por profesional **para** ver la carga de cada uno.
 
-**Fase:** 2 — Clientes y servicios
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-**Criterios de aceptación:**
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando elijo profesional y día, entonces veo sus turnos sin cruces.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-01, entonces la app lo impide o lo avisa: «El cruce se valida por profesional, no de forma global».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-1. **Dado:** un horario lunes a sábado de 9 a 18. **Cuando:** abro la agenda del domingo. **Entonces:** veo el día como cerrado.
-2. **Dado:** un horario con «hasta» anterior a «desde». **Cuando:** intento guardar. **Entonces:** la app lo rechaza.
+### HU-02 — Registro de anticipo
 
-Criterios comunes a toda historia:
+**Como** encargado de la agenda **quiero** registro de anticipo **para** reducir las ausencias.
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-### HU-02 — Clientes y servicios
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando cargo un anticipo al reservar, entonces el turno muestra anticipo y saldo.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-02, entonces la app lo impide o lo avisa: «Al cancelar se registra si se devuelve o se retiene».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-**Como** dueño **quiero** cargar clientes y servicios con duración y precio **para** agendar rápido.
+### HU-03 — Recordatorio por WhatsApp
 
-**Fase:** 2 — Clientes y servicios
+**Como** encargado de la agenda **quiero** recordatorio por WhatsApp **para** confirmar la asistencia.
 
-**Criterios de aceptación:**
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-1. **Dado:** un servicio de 45 minutos y 60 Bs. **Cuando:** lo guardo. **Entonces:** queda disponible al agendar.
-2. **Dado:** un cliente sin teléfono. **Cuando:** lo guardo. **Entonces:** se guarda pero no podré confirmar por WhatsApp.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando toco Recordar, entonces se abre WhatsApp con fecha, hora y servicio.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-03, entonces la app lo impide o lo avisa: «Un turno cancelado no se recuerda».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-Criterios comunes a toda historia:
+### HU-04 — Lista de espera
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+**Como** encargado de la agenda **quiero** lista de espera **para** no perder clientes sin horario.
 
-### HU-03 — Agendar un turno
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-**Como** dueño **quiero** elegir cliente, servicio y hora libre **para** cargar el turno en pocos toques.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando anoto a alguien con su preferencia, entonces queda en la lista por orden de llegada.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-04, entonces la app lo impide o lo avisa: «No se duplica el mismo cliente y rango».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-**Fase:** 3 — Agenda y turnos
+### HU-05 — Oferta del hueco cancelado
 
-**Criterios de aceptación:**
+**Como** encargado de la agenda **quiero** oferta del hueco cancelado **para** volver a llenar la agenda.
 
-1. **Dado:** un horario libre. **Cuando:** agendo un servicio de 45 minutos. **Entonces:** el turno ocupa el bloque de 45 minutos en la agenda.
-2. **Dado:** un horario ocupado. **Cuando:** intento agendar encima. **Entonces:** la app lo bloquea y propone el próximo horario libre.
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
-
-### HU-04 — Ver agenda diaria y semanal
-
-**Como** dueño **quiero** ver mis turnos por día y semana con huecos libres **para** organizarme.
-
-**Fase:** 3 — Agenda y turnos
-
-**Criterios de aceptación:**
-
-1. **Dado:** un día con 6 turnos. **Cuando:** abro la agenda. **Entonces:** veo los turnos y los huecos libres en orden.
-2. **Dado:** la vista semanal. **Cuando:** la abro. **Entonces:** veo la carga por día.
-
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
-
-### HU-05 — Recordatorios y confirmación por WhatsApp
-
-**Como** dueño **quiero** recibir recordatorios y confirmar por WhatsApp **para** reducir faltas.
-
-**Fase:** 4 — Recordatorios y WhatsApp
-
-**Criterios de aceptación:**
-
-1. **Dado:** un turno mañana a las 10:00. **Cuando:** toco «Confirmar por WhatsApp». **Entonces:** se abre WhatsApp con el mensaje prellenado con fecha, hora y servicio.
-2. **Dado:** un turno en 60 minutos. **Cuando:** llega la hora del aviso. **Entonces:** recibo una notificación local.
-
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
-
-### HU-06 — Resumen del día
-
-**Como** dueño **quiero** ver turnos atendidos, cancelados e ingresos **para** cerrar el día.
-
-**Fase:** 5 — Reportes del día
-
-**Criterios de aceptación:**
-
-1. **Dado:** un día con 8 atendidos y 1 que no vino. **Cuando:** abro Resumen. **Entonces:** veo cantidades y el ingreso total de los atendidos.
-
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando cancelo un turno, entonces veo candidatos de la lista y les escribo.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-05, entonces la app lo impide o lo avisa: «Si uno acepta se cierran las otras ofertas».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ## 5. Pantallas y navegación
+- `app/index.tsx` — Lista principal.
+- `app/nuevo.tsx` — Alta.
+- `app/detalle/[id].tsx` — Detalle.
+- HU-01: Agenda diaria con selector.
+- HU-02: Sección de pago en el turno.
+- HU-03: Botón en el turno y lista de mañana.
+- HU-04: Lista de espera.
+- HU-05: Candidatos con botón de WhatsApp.
 
-| Pantalla | Qué muestra | Acciones principales |
-|---|---|---|
-| Inicio | Turnos de hoy y próximo turno | Nuevo turno |
-| Agenda | Vista día y semana con huecos libres | Tocar hueco para agendar, mover turno |
-| Formulario de turno | Cliente, servicio, fecha, hora (solo libres) | Guardar, cancelar turno |
-| Clientes | Lista con búsqueda | Crear, editar |
-| Servicios | Lista con duración y precio | Crear, editar, desactivar |
-| Horarios | Horario por día de la semana | Guardar |
-| Resumen del día | Turnos por estado e ingresos | Cambiar fecha, exportar |
-
-**Navegación:** la pantalla de inicio es el punto de partida; desde ahí se llega a cada sección con un toque y se vuelve con el botón atrás. Las acciones frecuentes (nuevo registro) están siempre a la vista. La navegación se implementa con Expo Router (rutas por archivo en `app/`).
+Detalle en [PANTALLAS.md](PANTALLAS.md).
 
 ## 6. Modelo de datos
-
-Base SQLite local versionada con `PRAGMA user_version`. Las fechas se guardan como texto ISO 8601 y los montos como números reales (en bolivianos).
-
-### `clientes`
-
-Clientes con su teléfono.
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `nombre` | TEXT | Obligatorio |
-| `telefono` | TEXT | Opcional |
-
-### `servicios`
-
-Servicios con duración y precio.
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `nombre` | TEXT | Obligatorio |
-| `minutos` | INTEGER | Obligatorio |
-| `precio` | REAL | Obligatorio; Por defecto 0 |
-| `activo` | INTEGER | Obligatorio; Por defecto 1 |
-
-### `turnos`
-
-Cada turno con inicio, fin, estado y precio acordado (se agregan fin y precio respecto al README).
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `cliente_id` | INTEGER | Obligatorio; Referencia a clientes |
-| `servicio_id` | INTEGER | Obligatorio; Referencia a servicios |
-| `inicio` | TEXT | Obligatorio |
-| `fin` | TEXT | Obligatorio |
-| `estado` | TEXT | Obligatorio; Por defecto “pendiente” |
-| `precio` | REAL | Obligatorio; Por defecto 0 |
-
-### `horarios`
-
-Horario de atención por día de la semana.
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `dia_semana` | INTEGER | Obligatorio |
-| `desde` | TEXT | Obligatorio |
-| `hasta` | TEXT | Obligatorio |
-
-Detalle de la política de migraciones: nunca editar una migración publicada; agregar una nueva al final de la lista en `src/db/schema.ts`.
+Tablas actuales: `clientes`, `servicios`, `turnos`, `horarios`. Cambios previstos y SQL en [DATOS.md](DATOS.md).
 
 ## 7. Casos borde a contemplar
-
-- Turno que cruza la hora de cierre: no se permite.
-- Cambio de la duración de un servicio: no modifica turnos ya agendados.
-- Cliente repetido por teléfono: avisar y ofrecer usar el existente.
-- Cambio de horario de atención con turnos ya agendados fuera del nuevo horario: se muestran como advertencia.
-- Cambio de hora del teléfono por horario de verano o zona: los turnos se guardan en hora local ISO sin zona.
+- Base vacía en el primer uso.
+- Nombres repetidos, textos muy largos y caracteres especiales.
+- Permiso de cámara, ubicación o avisos denegado.
+- La app se cierra en medio de un guardado.
+- Cambio de fecha o zona horaria del teléfono.
+- El cruce se valida por profesional, no de forma global.
+- Al cancelar se registra si se devuelve o se retiene.
+- Un turno cancelado no se recuerda.
+- No se duplica el mismo cliente y rango.
+- Si uno acepta se cierran las otras ofertas.
 
 ## 8. Requisitos no funcionales
+- Uso sin conexión en todo lo que no dependa de un servidor.
+- Textos en español.
+- Listas fluidas con 1.000 registros.
+- Botones táctiles de al menos 44 puntos y buen contraste.
+- Datos personales mínimos y borrables.
 
-- **Offline total:** ninguna función del MVP requiere internet.
-- **Rendimiento:** la app abre en menos de 2 segundos; las listas responden de inmediato con cientos de registros (consultas con índices y listas virtualizadas).
-- **Privacidad:** los datos nunca salen del teléfono, salvo lo que el usuario comparte a propósito.
-- **Idioma y formato:** español de Bolivia, montos en bolivianos (Bs) con dos decimales, fechas día/mes/año.
-- **Usabilidad:** botones grandes, formularios cortos y flujos de pocos toques; pensado para usarse de pie y con una mano.
-- **Accesibilidad básica:** contraste suficiente, etiquetas de accesibilidad en botones y tamaño de texto que respeta el ajuste del sistema.
-- **Calidad:** `npm run lint`, `npx tsc --noEmit` y `npm test` pasan en cada commit (CI en GitHub Actions).
-- **Compatibilidad:** Android 8 o superior (probado con Expo Go y con el APK).
-
-### Capacidades de Expo que usa
-
-| Paquete | Para qué | Permiso |
-|---|---|---|
-| `expo-notifications` | Recordatorios locales (programados en el teléfono, sin servidor) | Notificaciones |
+### Capacidades que usa
+| Módulo | Para qué |
+|---|---|
+| expo-sqlite | Datos locales |
+| expo-notifications | Avisos locales |
+| Linking | Abrir WhatsApp con mensaje |
 
 ## 9. Riesgos y mitigaciones
-
 | Riesgo | Mitigación |
 |---|---|
-| Notificaciones bloqueadas por el sistema | La agenda del día siempre es visible; guiar al usuario a los permisos. |
-| Choques por concurrencia (dos personas con el mismo celular no aplica) | Validar dentro de una transacción al guardar. |
-| Cambios de esquema que rompan datos | Migraciones con `PRAGMA user_version`; nunca editar una migración publicada |
-| El alcance crece | Todo lo que no esté en la sección 2 va a «Después del MVP» en el [ROADMAP](ROADMAP.md) |
+| El problema no es lo bastante importante | Entrevistar antes de construir |
+| Cargar datos a mano cansa | Medir el tiempo de carga en el piloto |
+| Se pierde o daña el teléfono | Respaldo y restauración |
+| Permiso denegado | Alternativa manual en cada función |
 
-## 10. Criterios para lanzar el MVP (v1.0.0)
-
-- [ ] Todas las historias de la sección 4 cumplen sus criterios de aceptación.
-- [ ] Todas las reglas de negocio de la sección 3 tienen pruebas o verificación manual.
-- [ ] Probado en un teléfono Android real, en modo avión.
-- [ ] APK generado con `npm run build:apk` e instalado en un teléfono limpio.
-- [ ] README con capturas de pantalla y CHANGELOG actualizado.
-- [ ] Release v1.0.0 publicado con el APK adjunto.
+## 10. Criterios para lanzar la 1.0.0
+- [ ] Todas las historias aceptadas.
+- [ ] `npx tsc --noEmit` y `npm test` sin errores.
+- [ ] APK probado en un teléfono limpio y en modo avión.
+- [ ] Respaldo y restauración probados.
+- [ ] Piloto de dos semanas sin errores que impidan trabajar.
 
 ## 11. Glosario
-
-| Término | Significado en TurnoYa |
-|---|---|
-| `clientes` | Clientes con su teléfono. |
-| `servicios` | Servicios con duración y precio. |
-| `turnos` | Cada turno con inicio, fin, estado y precio acordado (se agregan fin y precio respecto al README). |
-| `horarios` | Horario de atención por día de la semana. |
-| `turnos.estado` | Valores: pendiente, confirmado, atendido, cancelado, no_vino |
+- **clientes**: tabla con nombre, telefono.
+- **servicios**: tabla con nombre, minutos, precio, activo.
+- **turnos**: tabla con cliente id, servicio id, inicio, fin, estado, precio.
+- **horarios**: tabla con dia semana, desde, hasta.
 
 ## 12. Mensajes estándar
-
 | Situación | Mensaje |
 |---|---|
-| Campo obligatorio vacío | Completá este campo |
-| Número inválido | Ingresá un número válido |
-| Monto cero o negativo | El monto debe ser mayor a 0 |
-| Fecha inválida | Fecha no válida |
-| Guardado correcto | Guardado |
-| Error al guardar | No se pudo guardar. Intentá de nuevo |
-| Confirmar borrado | ¿Borrar «{nombre}»? No se puede deshacer |
-| Lista vacía | Todavía no hay nada acá. Tocá «+» para empezar |
+| Guardado | Guardado correctamente. |
+| Error al guardar | No se pudo guardar. Intentá de nuevo. |
+| Campo vacío | Completá este campo. |
+| Lista vacía | Todavía no hay registros. |
+| Confirmar borrado | ¿Seguro que querés borrarlo? Esta acción no se puede deshacer. |
+| RP-01 | El cruce se valida por profesional, no de forma global. |
+| RP-02 | Al cancelar se registra si se devuelve o se retiene. |
+| RP-03 | Un turno cancelado no se recuerda. |
+| RP-04 | No se duplica el mismo cliente y rango. |
+| RP-05 | Si uno acepta se cierran las otras ofertas. |
 
 ## 13. Trazabilidad
-
-| Historia | Fase | Casos de prueba |
-|---|---|---|
-| HU-01 Definir horario de atención | 2 | CP-01-1, CP-01-2 |
-| HU-02 Clientes y servicios | 2 | CP-02-1, CP-02-2 |
-| HU-03 Agendar un turno | 3 | CP-03-1, CP-03-2 |
-| HU-04 Ver agenda diaria y semanal | 3 | CP-04-1, CP-04-2 |
-| HU-05 Recordatorios y confirmación por WhatsApp | 4 | CP-05-1, CP-05-2 |
-| HU-06 Resumen del día | 5 | CP-06-1 |
+| Historia | Regla | Pantalla | Datos |
+|---|---|---|---|
+| HU-01 | RP-01 | Agenda diaria con selector | profesionales(nombre), turnos(profesional_id) |
+| HU-02 | RP-02 | Sección de pago en el turno | anticipos(turno_id, monto, medio) |
+| HU-03 | RP-03 | Botón en el turno y lista de mañana | plantillas(texto) |
+| HU-04 | RP-04 | Lista de espera | espera(cliente_id, servicio_id, desde, hasta) |
+| HU-05 | RP-05 | Candidatos con botón de WhatsApp | ofertas(espera_id, turno_id, estado) |
 
 ## 14. Documentos relacionados
-
-- [DATOS.md](DATOS.md) · [PANTALLAS.md](PANTALLAS.md) · [PRUEBAS.md](PRUEBAS.md) · [BACKLOG.md](BACKLOG.md) · [ROADMAP.md](ROADMAP.md) · [PLANNING.md](PLANNING.md)
+[PROPUESTA.md](PROPUESTA.md) · [PLANNING.md](PLANNING.md) · [ROADMAP.md](ROADMAP.md) · [BACKLOG.md](BACKLOG.md) · [DATOS.md](DATOS.md) · [PANTALLAS.md](PANTALLAS.md) · [PRUEBAS.md](PRUEBAS.md) · [ARQUITECTURA.md](ARQUITECTURA.md)

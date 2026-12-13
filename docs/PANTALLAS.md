@@ -1,316 +1,180 @@
-# Pantallas y flujos — TurnoYa
+# Pantallas — TurnoYa
 
-> Guía de interfaz para construir cada pantalla: ruta, contenido, estados y bosquejo. Complementa la sección 5 de [SPEC.md](SPEC.md).
+## Mapa de navegación
+```
+app/index.tsx  (Lista principal)
+├── app/nuevo.tsx  (Alta)
+├── app/detalle/[id].tsx  (Detalle)
+├── app/agenda-profesional.tsx  (HU-01, propuesta)
+├── app/registro-anticipo.tsx  (HU-02, propuesta)
+├── app/recordatorio-whatsapp.tsx  (HU-03, propuesta)
+├── app/lista-espera.tsx  (HU-04, propuesta)
+└── app/oferta-hueco-cancelado.tsx  (HU-05, propuesta)
+```
+Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como sección del detalle.
 
-## 1. Mapa de rutas
+## Elementos comunes
+- Encabezado con título y botón volver.
+- Botón principal abajo, visible con el teclado cerrado.
+- Estado **cargando**, estado **vacío** con la acción para empezar y estado **error** con «Reintentar».
+- Confirmación antes de borrar o anular.
 
-| Pantalla | Archivo (Expo Router) | Tipo |
-|---|---|---|
-| Inicio | `app/index.tsx` | Inicio |
-| Agenda | `app/agenda.tsx` | Lista / vista |
-| Formulario de turno | `app/formulario-de-turno.tsx` | Formulario |
-| Clientes | `app/clientes.tsx` | Lista / vista |
-| Servicios | `app/servicios.tsx` | Lista / vista |
-| Horarios | `app/horarios.tsx` | Lista / vista |
-| Resumen del día | `app/resumen-del-dia.tsx` | Detalle |
+## Pantallas ya programadas
 
-**Convenciones de interfaz**
+### Lista principal — `app/index.tsx`
+- **Objetivo:** Ver registros y abrir uno.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-- Una acción principal por pantalla, en un botón grande abajo o en un botón flotante.
-- Los formularios se abren como pantalla completa, validan al enviar y muestran el error junto al campo.
-- Toda lista tiene estado vacío con una frase y un botón que lleva a la acción.
-- Las acciones que borran piden confirmación explícita con el nombre del registro.
-- El botón atrás nunca pierde datos sin avisar: si el formulario tiene cambios, se pregunta antes de salir.
-- Textos en español de Bolivia (voseo opcional, siempre claros); montos como `Bs 1.250,00`.
+### Alta — `app/nuevo.tsx`
+- **Objetivo:** Cargar un registro nuevo con validación.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-## 2. Detalle por pantalla
+### Detalle — `app/detalle/[id].tsx`
+- **Objetivo:** Ver el registro, sus movimientos y el total.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-### 2.1 Inicio
+## Pantallas de la propuesta
 
-- **Archivo:** `app/index.tsx`
-- **Qué muestra:** Turnos de hoy y próximo turno
-- **Acciones:** Nuevo turno
+### HU-01 Agenda por profesional — `app/agenda-profesional.tsx`
 
-**Bosquejo**
+**Qué muestra:** Agenda diaria con selector.
+
+**Objetivo:** ver la carga de cada uno.
 
 ```
 ┌──────────────────────────────┐
-│ TurnoYa                      │
+│ ← Agenda por profesional     │
 ├──────────────────────────────┤
-│ [ Resumen y alertas ]        │
-│                              │
-│  ▸ Agenda                   │
-│  ▸ Clientes                 │
-│  ▸ Servicios                │
-│  ▸ Horarios                 │
-│                              │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** elijo profesional y día → veo sus turnos sin cruces.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Turnos de hoy y próximo turno |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «El cruce se valida por profesional, no de forma global.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-02 Registro de anticipo — `app/registro-anticipo.tsx`
 
-### 2.2 Agenda
+**Qué muestra:** Sección de pago en el turno.
 
-- **Archivo:** `app/agenda.tsx`
-- **Qué muestra:** Vista día y semana con huecos libres
-- **Acciones:** Tocar hueco para agendar, mover turno
-- **Historias relacionadas:** HU-03, HU-04, HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** reducir las ausencias.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Agenda                      │
+│ ← Registro de anticipo       │
 ├──────────────────────────────┤
-│ nombre · fecha               │
-│ nombre · fecha               │
-│ nombre · fecha               │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** cargo un anticipo al reservar → el turno muestra anticipo y saldo.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Vista día y semana con huecos libres |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Al cancelar se registra si se devuelve o se retiene.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-03 Recordatorio por WhatsApp — `app/recordatorio-whatsapp.tsx`
 
-### 2.3 Formulario de turno
+**Qué muestra:** Botón en el turno y lista de mañana.
 
-- **Archivo:** `app/formulario-de-turno.tsx`
-- **Qué muestra:** Cliente, servicio, fecha, hora (solo libres)
-- **Acciones:** Guardar, cancelar turno
-- **Historias relacionadas:** HU-02, HU-03, HU-04, HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Campos del formulario**
-
-| Campo | Control | Obligatorio | Validación |
-|---|---|---|---|
-| cliente id | Selector de clientes | Sí | Debe existir en `clientes` |
-| servicio id | Selector de servicios | Sí | Debe existir en `servicios` |
-| inicio | Fecha | Sí | Fecha real en formato AAAA-MM-DD |
-| fin | Fecha | Sí | Fecha real en formato AAAA-MM-DD; No anterior a la fecha de inicio/aplicación si ambas existen |
-| estado | Selector / fichas | Sí | Uno de: `pendiente`, `confirmado`, `atendido`, `cancelado`, `no_vino` |
-| precio | Numérico decimal | Sí | Mayor a 0; Hasta 2 decimales |
-
-**Bosquejo**
+**Objetivo:** confirmar la asistencia.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Formulario de turno         │
+│ ← Recordatorio por WhatsApp  │
 ├──────────────────────────────┤
-│ cliente id                   │
-│ [____________________]       │
-│ servicio id                  │
-│ [____________________]       │
-│ inicio                       │
-│ [____________________]       │
-│ fin                          │
-│ [____________________]       │
-│ estado                       │
-│ [____________________]       │
-│                              │
-│ [        Guardar        ]    │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** toco Recordar → se abre WhatsApp con fecha, hora y servicio.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay turnos. Tocá «Guardar» para empezar. |
-| Con datos | Cliente, servicio, fecha, hora (solo libres) |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Un turno cancelado no se recuerda.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-04 Lista de espera — `app/lista-espera.tsx`
 
-### 2.4 Clientes
+**Qué muestra:** Lista de espera.
 
-- **Archivo:** `app/clientes.tsx`
-- **Qué muestra:** Lista con búsqueda
-- **Acciones:** Crear, editar
-- **Historias relacionadas:** HU-02, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** no perder clientes sin horario.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Clientes                    │
+│ ← Lista de espera            │
 ├──────────────────────────────┤
-│ nombre · fecha               │
-│ nombre · fecha               │
-│ nombre · fecha               │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** anoto a alguien con su preferencia → queda en la lista por orden de llegada.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay clientes. Tocá «Crear» para empezar. |
-| Con datos | Lista con búsqueda |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «No se duplica el mismo cliente y rango.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-05 Oferta del hueco cancelado — `app/oferta-hueco-cancelado.tsx`
 
-### 2.5 Servicios
+**Qué muestra:** Candidatos con botón de WhatsApp.
 
-- **Archivo:** `app/servicios.tsx`
-- **Qué muestra:** Lista con duración y precio
-- **Acciones:** Crear, editar, desactivar
-- **Historias relacionadas:** HU-02, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** volver a llenar la agenda.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Servicios                   │
+│ ← Oferta del hueco cancelado │
 ├──────────────────────────────┤
-│ nombre · minutos             │
-│ nombre · minutos             │
-│ nombre · minutos             │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** cancelo un turno → veo candidatos de la lista y les escribo.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay servicios. Tocá «Crear» para empezar. |
-| Con datos | Lista con duración y precio |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Si uno acepta se cierran las otras ofertas.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-### 2.6 Horarios
-
-- **Archivo:** `app/horarios.tsx`
-- **Qué muestra:** Horario por día de la semana
-- **Acciones:** Guardar
-- **Historias relacionadas:** HU-01, HU-04, HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
-
-```
-┌──────────────────────────────┐
-│ ←  Horarios                    │
-├──────────────────────────────┤
-│ desde · dia_semana           │
-│ desde · dia_semana           │
-│ desde · dia_semana           │
-│                              │
-│                         (+)  │
-└──────────────────────────────┘
-```
-
-**Estados**
-
-| Estado | Qué ve el usuario |
-|---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay horarios. Tocá «Guardar» para empezar. |
-| Con datos | Horario por día de la semana |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
-
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-### 2.7 Resumen del día
-
-- **Archivo:** `app/resumen-del-dia.tsx`
-- **Qué muestra:** Turnos por estado e ingresos
-- **Acciones:** Cambiar fecha, exportar
-- **Historias relacionadas:** HU-03, HU-04, HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
-
-```
-┌──────────────────────────────┐
-│ ←  Resumen del día             │
-├──────────────────────────────┤
-│ nombre                       │
-│ Resumen / totales            │
-├──────────────────────────────┤
-│ • registro 1                 │
-│ • registro 2                 │
-│ • registro 3                 │
-│                         (+)  │
-└──────────────────────────────┘
-```
-
-**Estados**
-
-| Estado | Qué ve el usuario |
-|---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Turnos por estado e ingresos |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
-
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-## 3. Flujos principales
-
-**HU-01 — Definir horario de atención**
-
-```
-abro la agenda del domingo  →  veo el día como cerrado
-```
-
-**HU-02 — Clientes y servicios**
-
-```
-lo guardo  →  queda disponible al agendar
-```
-
-**HU-03 — Agendar un turno**
-
-```
-agendo un servicio de 45 minutos  →  el turno ocupa el bloque de 45 minutos en la agenda
-```
-
-**HU-04 — Ver agenda diaria y semanal**
-
-```
-abro la agenda  →  veo los turnos y los huecos libres en orden
-```
-
-**HU-05 — Recordatorios y confirmación por WhatsApp**
-
-```
-toco «Confirmar por WhatsApp»  →  se abre WhatsApp con el mensaje prellenado con fecha, hora y servicio
-```
-
-**HU-06 — Resumen del día**
-
-```
-abro Resumen  →  veo cantidades y el ingreso total de los atendidos
-```
