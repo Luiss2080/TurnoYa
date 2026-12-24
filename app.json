@@ -8,17 +8,41 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.luiss2080.turnoya"
     },
     "android": {
-      "package": "com.luiss2080.turnoya"
+      "package": "com.luiss2080.turnoya",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/marca/adaptive-icon.png",
+        "backgroundColor": "#BE185D"
+      }
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#EC4899"
+        }
+      ],
+      "expo-sqlite",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "icon": "./assets/images/marca/app-icon.png",
+    "splash": {
+      "image": "./assets/images/marca/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#831843"
+    },
+    "web": {
+      "favicon": "./assets/images/marca/favicon.png",
+      "name": "TurnoYa",
+      "themeColor": "#831843",
+      "backgroundColor": "#FDF2F8"
     }
   }
 }
