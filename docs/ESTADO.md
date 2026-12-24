@@ -1,23 +1,25 @@
 # Estado del código
 
-## Ya funciona
-- Listado y alta de turno: `app/index.tsx`, `app/nuevo.tsx`.
-- Detalle con "precio del turno": `app/detalle/[id].tsx`.
-- Validación de formularios con pruebas: `src/lib/modelo.ts`.
-- Tablas en `src/db/schema.ts`; formularios y consultas en `src/config.ts`.
+## Ya funciona (versión web en el puerto 8103; falta probar en teléfono)
+- Cuentas con roles: encargado/a, profesional y cliente; registro del negocio, recuperación con código, equipo y perfil.
+- Catálogo: servicios (duración, precio, categoría), profesionales con color y horario semanal por tramos, clientes con historial.
+- Agenda diaria y semanal por profesional, sin cruces (RP-01 en código y con disparadores en la base).
+- Reserva por pasos con horas libres, anticipo y confirmación por WhatsApp; reprogramar y cancelar.
+- Anticipo y cobro del saldo; al cancelar se registra si se devuelve o se retiene (RP-02).
+- Recordatorios de mañana por WhatsApp con plantilla editable; los cancelados no se recuerdan (RP-03).
+- Lista de espera por orden de llegada sin duplicados (RP-04) y oferta del hueco cancelado con una sola aceptada (RP-05).
+- Caja del día por medio de pago, movimientos manuales y cierre con arqueo.
+- Estadísticas, historial de actividad, avisos dentro de la app y notificaciones locales, favoritos, reclamos, respaldo JSON y CSV.
+- Tema claro/oscuro, tamaño de texto, «reducir movimiento», celular y tableta.
 
-Falta probarlo en un teléfono o emulador. Todavía no se puede editar ni borrar.
-
-## Siguiente (ver [PLAN.md](PLAN.md))
-- [ ] Editar y borrar registros
-- [ ] Elegir clientes y servicios ya registrados (hoy se crean en cada turno)
-- [ ] Horario de atención
-- [ ] Cambiar el estado del turno
-- [ ] Adelanto y lista de espera
-- [ ] Recordatorios
+## Pendiente
+- Probar en un teléfono Android real y generar el APK.
+- Reemplazar las imágenes provisionales por las de Codex (prompts en [IMAGENES-CODEX.md](IMAGENES-CODEX.md)).
+- Piloto con clientes reales.
 
 ## Cómo empezar
 ```bash
 npm install
-npx expo start
+npm run web   # http://localhost:8103
 ```
+Credenciales en [CREDENCIALES.md](CREDENCIALES.md).
