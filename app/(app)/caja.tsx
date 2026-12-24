@@ -54,12 +54,6 @@ function Caja() {
     if (r === 'copiado') dialogos.toast('Caja copiada como CSV', { tipo: 'exito' });
   }
 
-  const Flecha = ({ delta, etiqueta }: { delta: number; etiqueta: string }) => (
-    <Pressable disabled={delta > 0 && fecha >= hoy} onPress={() => setFecha(sumarDias(fecha, delta))} accessibilityRole="button" accessibilityLabel={etiqueta} className={`w-[44px] h-[44px] rounded-[22px] bg-rosa-suave dark:bg-noche-suave items-center justify-center ${delta > 0 && fecha >= hoy ? 'opacity-40' : ''}`}>
-      <Ionicons name={delta < 0 ? 'chevron-back' : 'chevron-forward'} size={20} color={c.marca} />
-    </Pressable>
-  );
-
   return (
     <Pantalla encabezado={<EncabezadoApp titulo="Caja del día" subtitulo={fechaConDia(fecha).replace(/^./, (x) => x.toUpperCase())} onAtras={() => volver(router)} acciones={<BotonRedondo icono="share-outline" etiqueta="Exportar la caja" onPress={exportar} />} />}>
       {error ? (
@@ -71,9 +65,9 @@ function Caja() {
           <Aparece>
             <Hoja acento style={{ gap: espacios.m }}>
               <View className="flex-row items-center justify-between">
-                <Flecha delta={-1} etiqueta="Día anterior" />
+                <Flecha delta={-1} etiqueta="Día anterior" fecha={fecha} hoy={hoy} color={c.marca} onCambiar={setFecha} />
                 <Text className="text-[13.5px] font-extrabold text-oscuro dark:text-noche-marca">{fecha === hoy ? 'Hoy' : fecha}</Text>
-                <Flecha delta={1} etiqueta="Día siguiente" />
+                <Flecha delta={1} etiqueta="Día siguiente" fecha={fecha} hoy={hoy} color={c.marca} onCambiar={setFecha} />
               </View>
               <Text className="text-[13px] font-bold text-gris dark:text-noche-gris">Neto del día</Text>
               <Contador valor={datos.r.neto} formato={formatearMontoCorto} style={{ fontSize: 40, fontWeight: '900' }} accessibilityLabel={`Neto ${formatearMonto(datos.r.neto)}`} />
@@ -149,5 +143,15 @@ function Caja() {
         </>
       )}
     </Pantalla>
+  );
+}
+
+/** Flecha para pasar al día anterior o siguiente (no deja ir al futuro). */
+function Flecha({ delta, etiqueta, fecha, hoy, color, onCambiar }: { delta: number; etiqueta: string; fecha: string; hoy: string; color: string; onCambiar: (f: string) => void }) {
+  const tope = delta > 0 && fecha >= hoy;
+  return (
+    <Pressable disabled={tope} onPress={() => onCambiar(sumarDias(fecha, delta))} accessibilityRole="button" accessibilityLabel={etiqueta} className={`w-[44px] h-[44px] rounded-[22px] bg-rosa-suave dark:bg-noche-suave items-center justify-center ${tope ? 'opacity-40' : ''}`}>
+      <Ionicons name={delta < 0 ? 'chevron-back' : 'chevron-forward'} size={20} color={color} />
+    </Pressable>
   );
 }
