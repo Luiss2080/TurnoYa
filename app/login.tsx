@@ -121,7 +121,7 @@ export default function Login() {
                 <View className={`flex-row items-center ${compacto ? 'gap-[8px]' : 'gap-[10px]'}`}>
                   <Image source={marca.icono} style={[estilos.logo, compacto && estilos.logoCompacto]} />
                   <Text className={`${compacto ? 'text-[20px]' : 'text-[25px]'} font-black text-profundo dark:text-noche-marca -tracking-[0.5px]`}>
-                    Vet<Text style={{ color: colores.primario }}>Carnet</Text>
+                    Turno<Text style={{ color: colores.primario }}>Ya</Text>
                   </Text>
                 </View>
                 <Text className={`mt-[6px] ${compacto ? 'text-[13px] leading-[17px]' : 'text-[14px] leading-[19px]'} font-bold text-tinta dark:text-noche-tinta`}>Tu agenda llena y sin choques</Text>

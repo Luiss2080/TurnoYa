@@ -63,7 +63,7 @@ export default function Registro() {
         <Hoja relleno={espacios.xl} style={{ gap: espacios.l }}>
           <TituloSeccion titulo="Tus datos" subtitulo="Todo se guarda solo en este teléfono" />
           <Campo etiqueta="Tu nombre" icono="medkit-outline" placeholder="Dra. Ana Salvatierra" value={f.nombre} onChangeText={set('nombre')} error={errores.nombre} autoCapitalize="words" />
-          <Campo etiqueta="Usuario" icono="person-outline" placeholder="ana.vet" value={f.usuario} onChangeText={set('usuario')} error={errores.usuario} autoCapitalize="none" autoCorrect={false} />
+          <Campo etiqueta="Usuario" icono="person-outline" placeholder="ana.barberia" value={f.usuario} onChangeText={set('usuario')} error={errores.usuario} autoCapitalize="none" autoCorrect={false} />
           <Campo etiqueta="Contraseña" icono="lock-closed-outline" placeholder="Mínimo 6 caracteres" value={f.clave} onChangeText={set('clave')} error={errores.clave} secreto />
           <Campo etiqueta="Repite la contraseña" icono="shield-checkmark-outline" placeholder="Igual a la anterior" value={f.confirmar} onChangeText={set('confirmar')} error={errores.confirmar} secreto onSubmitEditing={crear} />
         </Hoja>
