@@ -37,17 +37,14 @@ function ProfesionalForm() {
   const [color, setColor] = useState<string>(COLORES_PROFESIONAL[0]);
   const [activo, setActivo] = useState(true);
   const [tramos, setTramos] = useState<TramoDia[]>(BASE);
-  const [inicial, setInicial] = useState('');
+  const [inicial, setInicial] = useState(() => (id ? '' : JSON.stringify([{ nombre: '', especialidad: '', telefono: '' }, COLORES_PROFESIONAL[0], true, BASE])));
   const [e, setE] = useState<Errores<FormProfesional> & { horario?: string }>({});
   const [guardando, setGuardando] = useState(false);
   const estado = JSON.stringify([f, color, activo, tramos]);
   const { permitirSalida } = useAvisoCambios(inicial !== '' && estado !== inicial);
 
   useEffect(() => {
-    if (!id) {
-      setInicial(JSON.stringify([{ nombre: '', especialidad: '', telefono: '' }, COLORES_PROFESIONAL[0], true, BASE]));
-      return;
-    }
+    if (!id) return;
     (async () => {
       const p = await obtenerProfesional(db, id);
       if (!p) return;

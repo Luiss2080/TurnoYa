@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Switch } from 'react-native';
 
 import { EditorPlantilla } from '../../src/components/negocio/EditorPlantilla';
@@ -27,12 +27,10 @@ function Negocio() {
   const router = useRouter();
   const dialogos = useDialogos();
   const { datos, recargar } = useDatos(async () => ({ negocio: await datosNegocio(db), textos: await plantillas(db) }), [db]);
-  const [f, setF] = useState<DatosNegocio | null>(null);
+  const [editado, setF] = useState<DatosNegocio | null>(null);
+  const f = editado ?? datos?.negocio ?? null;
   const [e, setE] = useState<Errores<FormNegocio> & { anticipo?: string }>({});
   const [guardando, setGuardando] = useState(false);
-  useEffect(() => {
-    if (datos && !f) setF(datos.negocio);
-  }, [datos, f]);
 
   async function guardar() {
     if (!f) return;
