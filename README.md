@@ -2,7 +2,7 @@
   <img src="docs/assets/logo.svg" width="96" alt="Logo de TurnoYa" />
   <h1>TurnoYa</h1>
   <p><b>Reserva con anticipo y lista de espera que ofrece el hueco cancelado.</b></p>
-  <img src="https://img.shields.io/badge/estado-en%20desarrollo-orange?style=for-the-badge" alt="Estado: en desarrollo" />
+  <img src="https://img.shields.io/badge/estado-1.0%20web-pink?style=for-the-badge" alt="Estado: 1.0 web" />
   <img src="https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo" alt="Expo" />
   <img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react" alt="React_Native" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript" />
@@ -22,58 +22,43 @@
 
 **TurnoYa** es una app móvil para Android e iOS que funciona sin conexión: los datos quedan en el teléfono.
 
-**Para:** Consultorios, salones y estéticas · **Estado:** en desarrollo (base programada y ejecutada en versión web, sin probar en teléfono)
-
-## 🎬 Vista rápida
+**Para:** barberías, peluquerías, consultorios y estéticas · **Estado:** 1.0 completa en versión web (puerto 8103), falta el piloto en teléfon## 🎬 Vista rápida
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><a href="docs/screenshots/inicio.png"><img src="docs/screenshots/inicio.png" width="100%" alt="Lista de registros de TurnoYa" /></a><br /><sub>Inicio</sub></td>
-    <td align="center" valign="top" width="33%"><a href="docs/screenshots/nuevo.png"><img src="docs/screenshots/nuevo.png" width="100%" alt="Formulario para registrar turno" /></a><br /><sub>Formulario</sub></td>
-    <td align="center" valign="top" width="33%"><a href="docs/screenshots/detalle.png"><img src="docs/screenshots/detalle.png" width="100%" alt="Detalle de un registro de TurnoYa" /></a><br /><sub>Detalle</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/login.png" width="100%" alt="Login de TurnoYa" /><br /><sub>Login</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/inicio.png" width="100%" alt="Inicio con el resumen del día" /><br /><sub>Inicio</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/agenda.png" width="100%" alt="Agenda diaria por profesional" /><br /><sub>Agenda</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/turno.png" width="100%" alt="Detalle del turno con anticipo y saldo" /><br /><sub>Turno</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/oferta.png" width="100%" alt="Oferta del hueco cancelado" /><br /><sub>Hueco cancelado</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/espera.png" width="100%" alt="Lista de espera" /><br /><sub>Lista de espera</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/caja.png" width="100%" alt="Caja del día" /><br /><sub>Caja del día</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/cliente.png" width="100%" alt="Mis turnos del cliente" /><br /><sub>Cliente</sub></td>
   </tr>
 </table>
 
-Capturas de la app ejecutada en su versión web, a tamaño de teléfono y con datos de ejemplo. En Android o iOS puede verse con pequeñas diferencias.
-
-Flujo principal:
+Capturas de la versión web a tamaño de teléfono con la demo «Barbería Estilo Norte».
 
 ```text
-Inicio (lista) → Registrar → Detalle → agregar datos y ver el resumen
+Reservar: servicio → profesional → día y hora libre → cliente → anticipo → confirmar por WhatsApp
+Cancelar: motivo → devolver o retener anticipo → ofrecer el hueco a la lista de espera
 ```
 
 ## ✨ Características
 
 | Característica | Detalle |
 |---|---|
-| Lista y alta, pantalla de detalle y formularios | Turnos con precio y bloqueo de horarios cruzados |
-| Base de datos local SQLite y validaciones con pruebas | Programado |
-
-### 📝 Cómo se usa
-
-1. En **Inicio**, toca **Registrar turno** y completa el formulario.
-2. Toca un registro de la lista para volver a abrirlo; al guardar uno nuevo se abre solo.
-3. En el detalle se ve **precio del turno**.
-
-### Datos que registra
-
-**Turno**
-
-| Campo | Tipo | Obligatorio |
-|---|---|---|
-| Cliente | Texto | Sí |
-| Teléfono | Texto | No |
-| Servicio | Texto | Sí |
-| Duración (minutos) | Número mayor que cero | Sí |
-| Precio (Bs) | Número (puede ser cero) | Sí |
-| Fecha (AAAA-MM-DD) | Fecha | Usa la de hoy si se deja vacío |
-| Hora (HH:MM, ej. 09:30) | Texto | Sí |
-
-### Reglas que aplica la app
-
-- La hora de fin se calcula con la duración del servicio.
-- Cada turno nuevo queda como «pendiente»; la app todavía no permite cambiar ese estado.
-- Los datos se guardan solo en el dispositivo: no hay cuentas, servidor ni copia de seguridad.
+| Agenda por profesional (HU-01) | Día y semana, colores por profesional, horas libres calculadas con su horario; nunca dos turnos cruzados del mismo profesional (RP-01, también con disparadores en SQLite) |
+| Anticipo y cobro (HU-02) | Anticipo al reservar, cobro del saldo y devolución; al cancelar se elige devolver o retener (RP-02) |
+| Recordatorio por WhatsApp (HU-03) | Botón en el turno y lista de mañana con plantilla editable; los cancelados no se recuerdan (RP-03) |
+| Lista de espera (HU-04) | Preferencia de días, franja y profesional, por orden de llegada, sin duplicados (RP-04) |
+| Hueco cancelado (HU-05) | Candidatos de la lista con botón de WhatsApp; si uno acepta se cierran las otras ofertas (RP-05) |
+| Caja del día | Por medio de pago, ingresos y egresos manuales, cierre con arqueo y exportación CSV |
+| Clientes | Historial, visitas, gastado y ausencias |
+| Roles | Encargado/a, profesional y cliente (el cliente reserva, cancela y reprograma lo suyo) |
+| Más | Estadísticas con gráficos, historial de actividad, avisos, favoritos, reclamos, respaldo JSON, tema oscuro, celular y tableta |
 
 ## 🏗️ Arquitectura
 
@@ -81,84 +66,54 @@ Inicio (lista) → Registrar → Detalle → agregar datos y ver el resumen
 flowchart LR
     P["Pantallas<br/>app/ (Expo Router)"] --> C["Componentes y reglas<br/>src/components y src/lib"]
     C --> D["Consultas<br/>src/db"]
-    D --> S[("SQLite<br/>en el dispositivo")]
+    D --> S[("SQLite por negocio<br/>+ base de cuentas")]
 ```
 
 | Capa | Tecnología |
 |---|---|
-| App | React Native + Expo (TypeScript) |
+| App | React Native + Expo 58 (TypeScript) |
+| Estilos | NativeWind (Tailwind) con tema claro y oscuro |
 | Navegación | Expo Router |
-| Datos | SQLite local (expo-sqlite) |
-| Pruebas | Jest |
-
-<details>
-<summary>Estructura de carpetas</summary>
-
-```text
-TurnoYa/
-├── app/        # Pantallas y rutas
-├── src/        # Base de datos, componentes y lógica
-├── docs/       # Propuesta, planes y estado
-└── .github/    # CI y plantillas
-```
-
-</details>
+| Datos | SQLite local (expo-sqlite), migraciones idempotentes |
+| Pruebas | Jest (reglas y base SQLite real) |
 
 ## 🚀 Inicio rápido
 
-| Requisito | Versión |
-|---|---|
-| Node.js | 20 o superior |
-| Teléfono o emulador | Expo Go, o un emulador de Android o iOS |
+```bash
+npm install
+npm run web        # http://localhost:8103
+npx expo start     # Expo Go o emulador
+```
 
-1. Clona el repositorio e instala las dependencias.
-   ```bash
-   git clone https://github.com/Luiss2080/TurnoYa.git
-   cd TurnoYa
-   npm install
-   ```
-2. Levanta la app.
-   ```bash
-   npx expo start
-   ```
-3. Escanea el código QR con Expo Go, o abre un emulador desde la misma terminal.
+Cuentas de prueba en [docs/CREDENCIALES.md](docs/CREDENCIALES.md) (también en «Acceso rápido de prueba» del login).
 
 ## 🧪 Pruebas
 
 ```bash
 npm test
 npx tsc --noEmit
+npx expo lint
 ```
 
 ## 🔒 Seguridad
 
-- Los datos se guardan solo en el dispositivo, en una base SQLite local. No hay servidor, cuentas ni sincronización.
-- La app no pide contraseña: quien tenga el teléfono desbloqueado puede ver los registros.
-- No hay copia de seguridad: si se borra la app o se pierde el teléfono, se pierden los datos.
-- Los problemas de seguridad se informan según la [política de seguridad](SECURITY.md).
+- Los datos viven en el dispositivo (SQLite); no hay servidor.
+- Contraseñas con SHA-256 y sal; recuperación del titular con código.
+- Respaldo y restauración en un archivo JSON.
 
 ## 🚧 Lo que todavía no existe
 
-- Editar y borrar registros.
-- Agenda por profesional.
-- Registro de anticipo.
-- Recordatorio por WhatsApp.
-- Lista de espera.
-- Oferta del hueco cancelado.
-- Prueba en un teléfono real: hasta ahora se ejecutó en la versión web.
+- Prueba en un teléfono real y APK.
+- Imágenes definitivas (hoy hay provisionales; prompts en [docs/IMAGENES-CODEX.md](docs/IMAGENES-CODEX.md)).
+- Cobros en línea y facturación (fuera de la 1.0).
 
-### 🗺️ Roadmap
+📋 [Propuesta](docs/PROPUESTA.md) · [Especificación](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado](docs/ESTADO.md) · [Auditoría](docs/AUDITORIA.md)
 
-1. Completar la base (4 días)
-2. Núcleo de la propuesta (8 días)
-3. Diferenciador (5 días)
-4. Piloto y lanzamiento (12 días)
-
-📋 [Propuesta](docs/PROPUESTA.md) · [Especificación base](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Planning](docs/PLANNING.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/BACKLOG.md) · [Estado del código](docs/ESTADO.md)
+)
 
 ## 🤝 Contribuir
 
-Leé la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
+Lee la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Seguridad: [SECURITY.md](SECURITY.md). Ayuda: [SUPPORT.md](SUPPORT.md).
 
 ## 📄 Licencia
 
