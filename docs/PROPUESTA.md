@@ -36,40 +36,40 @@
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 4 días.
 
-- [ ] Dado que uso la app, cuando elijo profesional y día, entonces veo sus turnos sin cruces.
-- [ ] Caso borde: El cruce se valida por profesional, no de forma global.
+- [x] Dado que uso la app, cuando elijo profesional y día, entonces veo sus turnos sin cruces.
+- [x] Caso borde: El cruce se valida por profesional, no de forma global.
 
 ### HU-02 — Registro de anticipo
 **Como** encargado de la agenda **quiero** registro de anticipo **para** reducir las ausencias.
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando cargo un anticipo al reservar, entonces el turno muestra anticipo y saldo.
-- [ ] Caso borde: Al cancelar se registra si se devuelve o se retiene.
+- [x] Dado que uso la app, cuando cargo un anticipo al reservar, entonces el turno muestra anticipo y saldo.
+- [x] Caso borde: Al cancelar se registra si se devuelve o se retiene.
 
 ### HU-03 — Recordatorio por WhatsApp
 **Como** encargado de la agenda **quiero** recordatorio por WhatsApp **para** confirmar la asistencia.
 
 **Fase:** 2 — Núcleo de la propuesta. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando toco Recordar, entonces se abre WhatsApp con fecha, hora y servicio.
-- [ ] Caso borde: Un turno cancelado no se recuerda.
+- [x] Dado que uso la app, cuando toco Recordar, entonces se abre WhatsApp con fecha, hora y servicio.
+- [x] Caso borde: Un turno cancelado no se recuerda.
 
 ### HU-04 — Lista de espera
 **Como** encargado de la agenda **quiero** lista de espera **para** no perder clientes sin horario.
 
 **Fase:** 3 — Diferenciador. **Estimación:** 2 días.
 
-- [ ] Dado que uso la app, cuando anoto a alguien con su preferencia, entonces queda en la lista por orden de llegada.
-- [ ] Caso borde: No se duplica el mismo cliente y rango.
+- [x] Dado que uso la app, cuando anoto a alguien con su preferencia, entonces queda en la lista por orden de llegada.
+- [x] Caso borde: No se duplica el mismo cliente y rango.
 
 ### HU-05 — Oferta del hueco cancelado
 **Como** encargado de la agenda **quiero** oferta del hueco cancelado **para** volver a llenar la agenda.
 
 **Fase:** 3 — Diferenciador. **Estimación:** 3 días.
 
-- [ ] Dado que uso la app, cuando cancelo un turno, entonces veo candidatos de la lista y les escribo.
-- [ ] Caso borde: Si uno acepta se cierran las otras ofertas.
+- [x] Dado que uso la app, cuando cancelo un turno, entonces veo candidatos de la lista y les escribo.
+- [x] Caso borde: Si uno acepta se cierran las otras ofertas.
 
 ## 5. Pantallas
 | Historia | Pantalla |
@@ -113,5 +113,5 @@ Guardar solo los datos necesarios, pedir consentimiento antes de usar datos de t
 
 ## 11. Criterios para lanzar
 - [ ] Todas las historias aceptadas.
-- [ ] Respaldo y restauración probados.
+- [x] Respaldo y restauración probados.
 - [ ] Piloto de dos semanas sin errores que impidan trabajar.
