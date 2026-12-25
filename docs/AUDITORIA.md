@@ -56,8 +56,8 @@ Revisión de la app completa contra los documentos del repositorio y la fórmula
 
 ## Revisión final BRIEF7
 
-Recorrido en la web (puerto 8103) con las cuatro cuentas (encargada, cliente, negocio nuevo y, por permisos, la vista de
-profesional), en celular 412×915 y tablet 820×1180, claro y oscuro, contra las capturas de CrucePass.
+Recorrido en la web (puerto 8103) con tres cuentas (encargada, cliente y negocio nuevo; la del barbero no se recorrió
+aparte), en celular 412×915 y tablet 820×1180, claro y oscuro, contra las capturas de CrucePass.
 
 - **Hallazgo alto (tema oscuro):** la captura «inicio-oscuro» salía en claro porque el tema empezaba fijo en «Claro» y,
   además, en la web el modo «Sistema» no ponía la clase `dark`: las hojas (estilos en línea) se volvían oscuras pero los
