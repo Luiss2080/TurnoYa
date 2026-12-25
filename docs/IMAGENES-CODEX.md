@@ -157,3 +157,22 @@ Objeto único 3D centrado, ocupando el 80 %, fondo totalmente transparente, pale
 - [ ] Transparencia real (canal alfa) en las que la piden; sin esquinas negras.
 - [ ] Tamaño final exacto y menos de 500 KB.
 - [ ] Un commit por imagen.
+
+## Inventario
+
+**Estado (25/12/2026): las 31 imágenes son dibujadas, no de Codex.** Codex respondió, pero sin su herramienta de
+imágenes, así que con autorización del usuario se dibujaron como ilustraciones vectoriales SVG (planas, con
+degradados suaves, sombras y volumen, en la paleta rosa con acento violeta de la sección 3, sin texto ni marcas) y se
+convirtieron a PNG con resvg, con la medida final de la sección 4 y transparencia real donde corresponde. Reemplazan
+a las provisionales anteriores. Un commit por imagen («Imagen: <nombre>»).
+
+| Grupo | Origen | Contenido |
+|---|---|---|
+| `marca/` (app-icon, adaptive-icon, splash, favicon) | Dibujada | Calendario rosa con check, reloj violeta, tijeras y peine; arco vino |
+| `cabeceras/` | Dibujada | Local con sillón rosa, espejo con aro de luz, repisa de frascos, carrito y planta; ola vino a rosa en el pie |
+| `ilustraciones/onboarding-1..3` | Dibujada | Reserva desde el teléfono, reprogramar y recordar, caja del día con gráfico |
+| `vacios/` (14) | Dibujada | Un objeto por estado vacío sobre mancha rosa claro con destellos violeta |
+| `categorias/` (7) | Dibujada | Corte, barba, color, uñas, facial, consulta y otro |
+
+Cuando Codex vuelva a tener su herramienta de imágenes, se pueden regenerar con los prompts de la sección 5 en las
+mismas rutas (sin tocar código).
