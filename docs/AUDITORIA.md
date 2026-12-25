@@ -53,3 +53,22 @@ Revisión de la app completa contra los documentos del repositorio y la fórmula
 | Pedido | Caja del día | `caja.tsx` con arqueo y cierre | Cumple |
 | Fórmula CrucePass | Cabecera con imagen, hoja, radios 24/18/999, degradados, diálogos propios, vacíos ilustrados, animaciones con «reducir movimiento», toast con Deshacer, tema oscuro, sin emojis, tú | Componentes de `src/components/ui` | Cumple |
 | Fórmula CrucePass | Imágenes generadas con Codex | Provisionales por falta de cupo de Codex | Parcial |
+
+## Revisión final BRIEF7
+
+Recorrido en la web (puerto 8103) con las cuatro cuentas (encargada, cliente, negocio nuevo y, por permisos, la vista de
+profesional), en celular 412×915 y tablet 820×1180, claro y oscuro, contra las capturas de CrucePass.
+
+- **Hallazgo alto (tema oscuro):** la captura «inicio-oscuro» salía en claro porque el tema empezaba fijo en «Claro» y,
+  además, en la web el modo «Sistema» no ponía la clase `dark`: las hojas (estilos en línea) se volvían oscuras pero los
+  textos con `dark:` seguían oscuros, y nombres, títulos y etiquetas no se leían. Corregido en `src/ui/tema.ts` (en la web,
+  «Sistema» sigue a `prefers-color-scheme` y pone o quita la clase) y el tema por defecto pasa a «Sistema».
+- **Corregido:** en el login oscuro la marca y el eslogan quedaban claros sobre la ilustración clara; ahora mantienen su
+  color oscuro en los dos temas.
+- **Capturas:** `docs/capturas/app/login-oscuro.png` e `inicio-oscuro.png` rehechas en oscuro.
+- **Visto bien después del arreglo:** las 24 pantallas del menú y de Ajustes en oscuro se leen; estados vacíos ilustrados
+  con el negocio nuevo; la vista de cliente (sus turnos, favoritos, historial); tablet con la grilla de accesos y las
+  estadísticas en dos columnas; sin errores de consola ni desbordes.
+- **Acciones reales probadas:** alta de servicio (aparece en la lista), borrado con confirmación y exportación de turnos a
+  CSV (`turnoya-turnos-AAAA-MM-DD.csv`).
+- **Resultado:** `tsc --noEmit` sin errores y `npm test` 55 de 55.
