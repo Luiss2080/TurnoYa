@@ -32,7 +32,7 @@ export interface Preferencias {
 }
 
 const CLAVE = 'turnoya_preferencias';
-export const PREFERENCIAS_BASE: Preferencias = { avisosApp: true, reducirAnimaciones: false, vistaAgenda: 'dia', texto: 'normal', tema: 'claro', bienvenidaVista: false };
+export const PREFERENCIAS_BASE: Preferencias = { avisosApp: true, reducirAnimaciones: false, vistaAgenda: 'dia', texto: 'normal', tema: 'sistema', bienvenidaVista: false };
 
 let actuales: Preferencias = PREFERENCIAS_BASE;
 let cargadas = false;
